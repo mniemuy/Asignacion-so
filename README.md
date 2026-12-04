@@ -57,7 +57,7 @@ Elige un método de asignación
 1
 Mínimo del archivo en KB?
 10
-Máximo del archivo en KB    ?
+Máximo del archivo en KB?
 100
 ```
 
