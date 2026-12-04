@@ -1,8 +1,23 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h> //por el ceil hay que compilar con -lm al final, si no da error al linkear
+//#include <math.h> //por el ceil hay que compilar con -lm al final, si no da error al linkear
 #include <unistd.h>
-#include <time.h> //para el srand con la hora, time(NULL) da los segundos desde 1970
+#include <time.h> //para el srand con la hora, time(NULL)
+
+//3dic hay que compilar sí o sí con gcc -Wall -Wextra -std=c17 -lpthread y ese comando no trae -lm,
+//así que el ceil de math.h no linkea. Lo arreglé haciendo mi propio ceil acá y el resto del código lo usa igual
+//redondea hacia arriba: al pasarlo a long long se cortan los decimales y si tenía decimales le sumo 1,
+//osea 2.25 -> 2 -> 3, y si ya era entero como 3.0 se queda en 3
+//es static para que sea solo de este archivo y no choque con el ceil de la biblioteca
+static double ceil(double x) {
+    long long entero = (long long)x;
+
+    if (x > entero) {
+        entero++;
+    }
+
+    return entero;
+}
 
 typedef struct {
     int id; //así podemos saber en qué archivos estamos y qué y cuantos bloques ocupamoss
@@ -111,7 +126,7 @@ int main() {
     printf("Mínimo del archivo en KB?\n");
     scanf("%d", &archivoMin);
 
-    printf("Máximo del archivo en KB    ?\n");
+    printf("Máximo del archivo en KB?\n");
     scanf("%d", &archivoMax);
 
     if (archivoMin <= 0 || archivoMax < archivoMin) {
@@ -271,7 +286,7 @@ int main() {
                     indiceUsado = idx;
                 }
 
-                printf("[t=%ds] Acceso al archivo %d (%d KB):  posición lógica %lld B -> bloque lógico %d, byte %d -> bloque físico %d , accesos: %d\n",
+                printf("[t=%ds] Acceso al archivo %d (%d KB): posición lógica %lld B -> bloque lógico %d, byte %d -> bloque físico %d , accesos: %d\n",
                        t, x->id, x->size, posicion, bloqueLogico, desplazamiento, fisico, accesos);
 
                 if (metodo == 3) {
@@ -528,8 +543,8 @@ int main() {
         }
 
         //si no se pudo meter el archivo se termina la simulación nomás
-       if (!asignado) {
-    break;
+        if (!asignado) {
+            break;
         }
 
         cantidadArchivos++; //ahora lo cuento solo si quedó asignado
@@ -616,7 +631,7 @@ int main() {
         printf("en enlazada e indexada no hay fragmentación externa, cualquier bloque libre sirve\n");
     }
 
-    printf("\n Accesos \n");
+    printf("\nAccesos\n");
 
     //el promedio solo si hubo accesos, si se termina antes de los 30 segundos no hay ninguno y sería dividir por 0
     if (cantidadAccesos > 0) {
